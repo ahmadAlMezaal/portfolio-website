@@ -59,12 +59,8 @@ export const Projects = () => {
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
         >
-          <motion.div variants={cardVariants} className="text-center mb-8">
-            <SectionHeading
-              title="Featured Projects"
-              subtitle="Some of my recent work that I'm proud of"
-              cycle={3}
-            />
+          <motion.div variants={cardVariants} className="mb-10">
+            <SectionHeading title="Featured Projects" path="projects" cycle={3} />
           </motion.div>
 
           <motion.div variants={cardVariants}>

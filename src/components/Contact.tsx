@@ -3,7 +3,6 @@
 import { motion } from "motion/react";
 import { Mail, MessageSquare, Calendar } from "lucide-react";
 import { personalInfo } from "@/lib/data";
-import { socialIconMap, socialLabelMap } from "@/lib/social";
 import { useShouldReduceMotion } from "@/lib/hooks";
 import { AvailabilityPanel } from "./AvailabilityPanel";
 import { SectionBackground } from "./SectionBackground";
@@ -16,12 +15,6 @@ export const Contact = () => {
   const { ref, isInView } = useSectionInView();
   const shouldReduceMotion = useShouldReduceMotion();
 
-  const socialLinks = personalInfo.socialLinks.map((link) => ({
-    icon: socialIconMap[link.platform],
-    href: link.url,
-    label: socialLabelMap[link.platform],
-  }));
-
   return (
     <section id="contact" className="relative py-20 section-tint overflow-hidden">
       {!shouldReduceMotion && <SectionBackground type="wave" />}
@@ -33,9 +26,10 @@ export const Contact = () => {
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
         >
-          <motion.div variants={sectionItemVariants} className="text-center mb-16">
+          <motion.div variants={sectionItemVariants} className="mb-14">
             <SectionHeading
               title="Get In Touch"
+              path="contact"
               subtitle="Have a project in mind? Let's work together to bring your ideas to life"
               cycle={1}
             />
@@ -49,50 +43,26 @@ export const Contact = () => {
               <AvailabilityPanel />
             </motion.div>
 
-            <motion.div
-              variants={sectionItemVariants}
-              className="space-y-8 lg:col-start-1 lg:row-start-2"
-            >
-              <div>
+            {personalInfo.helpWith && personalInfo.helpWith.length > 0 && (
+              <motion.div
+                variants={sectionItemVariants}
+                className="lg:col-start-1 lg:row-start-2"
+              >
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
-                  Connect with me
+                  What I can help with
                 </h3>
-                <div className="flex gap-4">
-                  {socialLinks.map((social) => (
-                    <motion.a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-500 transition-all"
-                      whileHover={{ y: -5, scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      aria-label={social.label}
+                <div className="flex flex-wrap gap-2">
+                  {personalInfo.helpWith.map((topic) => (
+                    <span
+                      key={topic}
+                      className="px-3 py-1.5 rounded-lg font-mono text-sm border border-[rgb(var(--accent-rgb)/0.3)] bg-[rgb(var(--accent-rgb)/0.1)] text-[rgb(var(--accent-rgb))]"
                     >
-                      <social.icon className="w-6 h-6" />
-                    </motion.a>
+                      {topic}
+                    </span>
                   ))}
                 </div>
-              </div>
-
-              {personalInfo.helpWith && personalInfo.helpWith.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
-                    What I can help with
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {personalInfo.helpWith.map((topic) => (
-                      <span
-                        key={topic}
-                        className="px-3 py-1.5 rounded-lg font-mono text-sm border border-[rgb(var(--accent-rgb)/0.3)] bg-[rgb(var(--accent-rgb)/0.1)] text-[rgb(var(--accent-rgb))]"
-                      >
-                        {topic}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </motion.div>
+              </motion.div>
+            )}
 
             <motion.div
               variants={sectionItemVariants}

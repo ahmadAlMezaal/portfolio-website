@@ -32,7 +32,7 @@ const MatrixIntro = ({ roleText }: Props) => {
   return (
     <motion.div
       {...enter}
-      className="terminal-window max-w-2xl mx-auto mb-10 text-left rounded-xl border border-gray-700 bg-gray-900/80 backdrop-blur-sm shadow-2xl shadow-purple-500/10 overflow-hidden"
+      className="terminal-window max-w-3xl mx-auto mb-12 text-left rounded-xl border border-gray-700 bg-gray-900/80 backdrop-blur-sm shadow-2xl shadow-purple-500/10 overflow-hidden"
     >
       <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-700 bg-gray-800/60">
         <span className="w-3 h-3 rounded-full bg-[#ff5f57]/80" />
@@ -46,7 +46,7 @@ const MatrixIntro = ({ roleText }: Props) => {
           <span className="text-gray-500">$</span>{" "}
           <span className="text-purple-400">whoami</span>
         </p>
-        <h1 className="text-3xl sm:text-5xl font-bold font-display tracking-tight pb-2">
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold font-display tracking-tight leading-none py-2">
           <DecodeText
             className="theme-headline inline-block text-gradient"
             text={personalInfo.name}
@@ -79,7 +79,7 @@ const CyberpunkIntro = ({ roleText }: Props) => {
   return (
     <motion.div
       {...enter}
-      className="hud-panel max-w-2xl mx-auto mb-10 text-left"
+      className="hud-panel max-w-3xl mx-auto mb-12 text-left"
     >
       <div className="hud-status">System: Online</div>
 
@@ -97,13 +97,15 @@ const CyberpunkIntro = ({ roleText }: Props) => {
   );
 };
 
+const systemName = personalInfo.name.split(" ")[0].toUpperCase();
+
 const AmberIntro = ({ roleText }: Props) => {
   return (
     <motion.div
       {...enter}
-      className="crt-boot max-w-2xl mx-auto mb-10 text-left text-sm sm:text-base"
+      className="crt-boot max-w-3xl mx-auto mb-12 text-left text-sm sm:text-base"
     >
-      <p className="crt-dim">AHMAD.SYS [Version 2.6.2026]</p>
+      <p className="crt-dim">{systemName}.SYS [Version 2.6.2026]</p>
       <p className="crt-dim">(c) 2026 {personalInfo.name}. All rights reserved.</p>
       <p>&nbsp;</p>
 
