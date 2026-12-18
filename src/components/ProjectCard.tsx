@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion } from "motion/react";
 import { ExternalLink, Github, Globe, FileText, Lock } from "lucide-react";
 import Image from "next/image";
 import type { Project, ProjectLink, ProjectLinkType } from "@/types";
-import { useIsMobile } from "@/lib/hooks";
+import { useIsMobile, usePrefersReducedMotion } from "@/lib/hooks";
+import { shellOpen } from "@/lib/shell";
+import { useTheme } from "./ThemeProvider";
 import { projectPlatform, shouldHideLinks } from "@/lib/projects";
 import { assetPath } from "@/lib/utils";
 import { cardVariants } from "@/lib/motion";
@@ -31,6 +34,16 @@ const linkIcons: Record<
   playstore: GooglePlayIcon,
   "case-study": FileText,
 };
+
+const linkWords: Record<ProjectLinkType, string> = {
+  website: "site",
+  github: "github",
+  appstore: "app store",
+  playstore: "play store",
+  "case-study": "case study",
+};
+
+const PLAY_MS = 1600;
 
 const slugOf = (title: string): string =>
   title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -125,6 +138,7 @@ const ProjectPlaceholder = ({ project }: { project: Project }) => (
 );
 
 const LinkButton = ({ link, small }: { link: ProjectLink; small?: boolean }) => {
+  const { theme } = useTheme();
   const Icon = linkIcons[link.type] || ExternalLink;
   return (
     <a
@@ -132,12 +146,15 @@ const LinkButton = ({ link, small }: { link: ProjectLink; small?: boolean }) => 
       target="_blank"
       rel="noopener noreferrer"
       aria-label={link.label}
-      title={link.label}
-      className={`${
-        small ? "w-9 h-9" : "w-11 h-11"
-      } grid place-items-center rounded border border-[rgb(var(--accent-rgb))] bg-gray-900 text-[rgb(var(--accent-rgb))] transition-colors hover:bg-[rgb(var(--accent-rgb))] hover:text-[var(--background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb))]`}
+      className={`fx-link inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border border-[rgb(var(--accent-rgb))] bg-[var(--background)] font-bold text-[rgb(var(--accent-rgb))] transition-colors hover:bg-[rgb(var(--accent-rgb))] hover:text-[var(--background)] focus-visible:bg-[rgb(var(--accent-rgb))] focus-visible:text-[var(--background)] focus-visible:outline-none ${
+        small ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-[13px]"
+      }`}
     >
-      <Icon className={small ? "w-[17px] h-[17px]" : "w-5 h-5"} />
+      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <span>
+        {theme === "matrix" && <b>$ </b>}
+        {shellOpen(theme, linkWords[link.type])}
+      </span>
     </a>
   );
 };
@@ -173,30 +190,94 @@ export const ProjectThumb = ({
   priority?: boolean;
   sizes: string;
 }) => {
+  const { theme } = useTheme();
   const isMobile = useIsMobile();
+  const reduceMotion = usePrefersReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const hideLinks = shouldHideLinks(project);
   const isPicture = Boolean(project.image) && project.imageFit !== "contain";
+  const prompt = `$ open ${slugOf(project.title)}`;
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!isMobile || reduceMotion || !node) {
+      return;
+    }
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        observer.disconnect();
+        setPlaying(true);
+        timer = window.setTimeout(() => setPlaying(false), PLAY_MS);
+      },
+      { threshold: 0.6 }
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [isMobile, reduceMotion]);
 
   return (
-    <div className="@container relative aspect-[40/21] overflow-hidden bg-[var(--background)]">
-      {isPicture ? (
+    <div
+      ref={ref}
+      data-fx={hovered || playing ? "on" : undefined}
+      onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      style={{ "--fx-chars": prompt.length } as CSSProperties}
+      className={`project-fx fx-${theme} @container relative isolate aspect-[40/21] overflow-hidden bg-[var(--background)]`}
+    >
+      <div className="fx-art absolute inset-0">
+        {isPicture ? (
+          <>
+            <Image
+              src={assetPath(project.image as string)}
+              alt={project.title}
+              fill
+              className="object-cover"
+              sizes={sizes}
+              priority={priority}
+            />
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.32),rgb(0_0_0/0.08)_45%,transparent_75%)]" />
+          </>
+        ) : (
+          <ProjectPlaceholder project={project} />
+        )}
+      </div>
+
+      <div aria-hidden="true" className="fx-tint" />
+
+      {theme === "matrix" && (
+        <div aria-hidden="true" className="fx-prompt">
+          <span className="fx-typed">{prompt}</span>
+          <span className="fx-caret" />
+        </div>
+      )}
+
+      {theme === "cyberpunk" && (
+        <div aria-hidden="true" className="fx-hud">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+      )}
+
+      {theme === "amber" && (
         <>
-          <Image
-            src={assetPath(project.image as string)}
-            alt={project.title}
-            fill
-            className="object-cover"
-            sizes={sizes}
-            priority={priority}
-          />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.32),rgb(0_0_0/0.08)_45%,transparent_75%)]" />
+          <div aria-hidden="true" className="fx-lines" />
+          <div aria-hidden="true" className="fx-roll" />
         </>
-      ) : (
-        <ProjectPlaceholder project={project} />
       )}
 
       {!isMobile && !hideLinks && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center gap-2.5 bg-black/50 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-within:opacity-100">
+        <div className="fx-links">
           {project.links.map((link) => (
             <LinkButton key={`${link.type}-${link.url}`} link={link} small={small} />
           ))}

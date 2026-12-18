@@ -304,8 +304,17 @@ Projects use a flexible `links` array instead of fixed `liveUrl`/`githubUrl` fie
 - `case-study` -> FileText icon
 
 **Special cases:**
-- Links show as icon buttons over the thumbnail on hover, and as labelled
-  buttons under it on phones, which have no hover
+- On hover or keyboard focus the thumbnail plays its palette's effect and
+  shows the links as worded buttons (`$ open site`, `link://site`,
+  `RUN SITE`, from `shellOpen()` in `lib/shell.ts`). Matrix types a prompt,
+  cyberpunk glitches into cyan behind HUD brackets, amber drops to phosphor
+  under scanlines. The layers are rendered by `ProjectThumb` and animated by
+  the `.project-fx` rules in `globals.css`, all keyed off `data-fx="on"` or
+  `:focus-within`
+- Phones have no hover, so each thumbnail plays its effect once as it
+  scrolls into view, and the links sit under it as labelled buttons. Under
+  `prefers-reduced-motion` nothing plays and hover skips straight to the
+  tint and the buttons
 - `status` is `live` (default, no tag), `in_progress` (amber tag), or
   `private` (grey tag, links hidden)
 - Empty `links: []` array shows "Available on request"
