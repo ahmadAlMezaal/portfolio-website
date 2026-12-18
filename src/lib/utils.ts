@@ -2,8 +2,12 @@ export const getBasePath = (): string => {
   return process.env.NEXT_PUBLIC_BASE_PATH || "";
 };
 
+export const isExternalUrl = (path: string): boolean => {
+  return /^https?:\/\//i.test(path);
+};
+
 export const assetPath = (path: string): string => {
-  if (/^https?:\/\//i.test(path)) {
+  if (isExternalUrl(path)) {
     return path;
   }
   const basePath = getBasePath();

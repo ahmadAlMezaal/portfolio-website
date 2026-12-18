@@ -95,7 +95,9 @@ a public repo, a gist, object storage, or a headless CMS endpoint.
    `PORTFOLIO_DATA_URL` in `.github/workflows/deploy.yml`.
 
 4. Replace the deployment-specific assets: `public/CNAME` (your domain, or
-   delete it) and `public/cv.pdf`. Images live beside your `portfolio.json`
+   delete it) and `public/cv.pdf`. If your CV is hosted elsewhere, set
+   `personalInfo.resumeUrl` to its absolute URL instead and the button opens
+   it in a new tab as "View CV". Images live beside your `portfolio.json`
    in an `assets/` directory and are mirrored into `public/assets/` on every
    sync, so a new project card never touches this repo. Regenerate the
    sub-page Open Graph cards with

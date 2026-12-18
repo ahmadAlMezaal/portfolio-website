@@ -166,7 +166,10 @@ and the unused Next.js placeholder SVGs.
    fill it in, host it anywhere, and point `PORTFOLIO_DATA_URL` at it. Any
    URL returning `PortfolioConfig`-shaped JSON works (GitHub contents API,
    gist, object storage, CMS). See the README's "Content" section.
-2. Place your CV at `public/cv.pdf`
+2. Place your CV at `public/cv.pdf`, or set `personalInfo.resumeUrl` to an
+   absolute URL for a CV hosted elsewhere. A hosted URL opens in a new tab and
+   the button reads "View CV" rather than "Download CV", because the `download`
+   attribute is ignored across origins and the target may be a page, not a file.
 3. Add project images to `assets/` beside your `portfolio.json` and point
    entries at `/assets/<filename>`
 4. (Optional) Replace `assets/icon.svg` with your own favicon
