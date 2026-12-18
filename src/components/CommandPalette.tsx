@@ -32,7 +32,7 @@ import {
 import { bookmarks, navLinks, personalInfo } from "@/lib/data";
 import { folderSlug } from "@/lib/bookmarks";
 import { socialLabelMap } from "@/lib/social";
-import { assetPath, isCvAvailable } from "@/lib/utils";
+import { assetPath, isCvAvailable, isExternalUrl } from "@/lib/utils";
 import { useClipboard, useFullscreen } from "@/lib/hooks";
 import { THEMES, useTheme } from "./ThemeProvider";
 import {
@@ -87,6 +87,8 @@ const NAV_ICONS: Record<string, ReactNode> = {
   "/learnings": <BookOpen size={16} />,
   "#contact": <Mail size={16} />,
 };
+
+const cvIsHosted = isExternalUrl(personalInfo.resumeUrl);
 
 const scrollToHash = (hash: string) => {
   if (hash === "#top") {
@@ -228,14 +230,19 @@ export const CommandPalette = () => {
     if (isCvAvailable()) {
       cmds.push({
         id: "action-cv",
-        label: "Download CV",
+        label: cvIsHosted ? "View CV" : "Download CV",
         group: "Actions",
-        icon: <Download size={16} />,
-        keywords: "resume pdf",
+        icon: cvIsHosted ? <ExternalLink size={16} /> : <Download size={16} />,
+        keywords: "resume pdf download view",
         perform: () => {
           const a = document.createElement("a");
           a.href = assetPath(personalInfo.resumeUrl);
-          a.download = "";
+          if (cvIsHosted) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          } else {
+            a.download = "";
+          }
           document.body.appendChild(a);
           a.click();
           a.remove();

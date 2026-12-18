@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowDown, Download, Mail } from "lucide-react";
+import { ArrowDown, Download, ExternalLink, Mail } from "lucide-react";
 import { personalInfo, roles } from "@/lib/data";
-import { assetPath, isCvAvailable } from "@/lib/utils";
+import { assetPath, isCvAvailable, isExternalUrl } from "@/lib/utils";
+
+const cvIsHosted = isExternalUrl(personalInfo.resumeUrl);
 import { HeroBackground } from "./HeroBackground";
 import { DecodeText } from "./DecodeText";
 import { HeroIntro } from "./HeroIntro";
@@ -75,13 +77,18 @@ export const Hero = () => {
             {isCvAvailable() && (
               <motion.a
                 href={assetPath(personalInfo.resumeUrl)}
-                download
+                {...(cvIsHosted
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : { download: true })}
                 className="glitch-box group px-8 py-4 border-2 border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 font-semibold rounded-full hover:bg-purple-600 hover:text-white dark:hover:bg-purple-400 dark:hover:text-gray-900 transition-all duration-300 flex items-center gap-2"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <Download size={20} />
-                <DecodeText className="glitch-text" text="Download CV" />
+                {cvIsHosted ? <ExternalLink size={20} /> : <Download size={20} />}
+                <DecodeText
+                  className="glitch-text"
+                  text={cvIsHosted ? "View CV" : "Download CV"}
+                />
               </motion.a>
             )}
           </motion.div>
