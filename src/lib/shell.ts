@@ -75,3 +75,13 @@ export const shellHost = (theme: Theme): string => {
   }
   return `${user}@portfolio: ~`;
 };
+
+export const shellOpen = (theme: Theme, target: string): string => {
+  if (theme === "cyberpunk") {
+    return `link://${target.replaceAll(" ", "-")}`;
+  }
+  if (theme === "amber") {
+    return `RUN ${target.toUpperCase().replaceAll(" ", "")}`;
+  }
+  return `open ${target}`;
+};

@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { X, Mail } from "lucide-react";
 import { personalInfo } from "@/lib/data";
 import { onOpenContactModal } from "./shortcutsBus";
-import { DecodeText } from "./DecodeText";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -101,7 +100,7 @@ export const ContactModal = () => {
           transition={{ duration: 0.15 }}
         >
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/70"
             onClick={close}
           />
 
@@ -110,16 +109,16 @@ export const ContactModal = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="contact-modal-title"
-            className="relative w-full max-w-lg max-h-full overflow-y-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg shadow-2xl"
+            className="relative w-full max-w-lg max-h-full overflow-y-auto rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)]"
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.15 }}
           >
-            <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-3">
+            <div className="flex items-center justify-between border-b border-[var(--card-border)] px-5 py-3">
               <h2
                 id="contact-modal-title"
-                className="font-mono text-sm text-gray-800 dark:text-white"
+                className="font-mono text-sm text-gray-100"
               >
                 <span className="text-[rgb(var(--accent-rgb))]">$</span> compose
               </h2>
@@ -127,24 +126,24 @@ export const ContactModal = () => {
                 type="button"
                 onClick={close}
                 aria-label="Close"
-                className="rounded-lg p-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+                className="rounded-[3px] p-1 text-gray-400 hover:text-[rgb(var(--accent-rgb))] transition-colors"
               >
                 <X size={18} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-6">
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                Fill in the details below and click to open your email client
+              <p className="text-sm text-gray-400 mb-6">
+                Your email app opens with this filled in. Nothing is sent until you press send there.
               </p>
 
               <div className="space-y-5">
                 <div>
                   <label
                     htmlFor="contact-modal-name"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm text-gray-200 mb-2"
                   >
-                    Your Name
+                    Name
                   </label>
                   <input
                     type="text"
@@ -155,7 +154,7 @@ export const ContactModal = () => {
                       setFormState({ ...formState, name: event.target.value })
                     }
                     required
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-[3px] border border-gray-700 bg-[var(--background)] text-gray-100 placeholder:text-gray-500 focus:border-[rgb(var(--accent-rgb))] transition-colors outline-none"
                     placeholder="John Doe"
                   />
                 </div>
@@ -163,9 +162,9 @@ export const ContactModal = () => {
                 <div>
                   <label
                     htmlFor="contact-modal-email"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm text-gray-200 mb-2"
                   >
-                    Your Email
+                    Email
                   </label>
                   <input
                     type="email"
@@ -175,7 +174,7 @@ export const ContactModal = () => {
                       setFormState({ ...formState, email: event.target.value })
                     }
                     required
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-[3px] border border-gray-700 bg-[var(--background)] text-gray-100 placeholder:text-gray-500 focus:border-[rgb(var(--accent-rgb))] transition-colors outline-none"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -183,9 +182,9 @@ export const ContactModal = () => {
                 <div>
                   <label
                     htmlFor="contact-modal-message"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    className="block text-sm text-gray-200 mb-2"
                   >
-                    Your Message
+                    Message
                   </label>
                   <textarea
                     id="contact-modal-message"
@@ -195,20 +194,18 @@ export const ContactModal = () => {
                       setFormState({ ...formState, message: event.target.value })
                     }
                     required
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all outline-none resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-[3px] border border-gray-700 bg-[var(--background)] text-gray-100 placeholder:text-gray-500 focus:border-[rgb(var(--accent-rgb))] transition-colors outline-none resize-none"
                     placeholder="Hi, I'd like to discuss a project..."
                   />
                 </div>
 
-                <motion.button
+                <button
                   type="submit"
-                  className="glitch-box w-full py-4 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 text-gray-900 font-bold rounded-xl shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all flex items-center justify-center gap-2"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  className="w-full py-3 rounded-[3px] bg-[rgb(var(--accent-rgb))] text-[var(--background)] font-bold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb))] flex items-center justify-center gap-2"
                 >
-                  <Mail className="w-5 h-5" />
-                  <DecodeText className="glitch-text" text="Open Email Client" />
-                </motion.button>
+                  <Mail className="w-4 h-4" />
+                  Open in your email app
+                </button>
               </div>
             </form>
           </motion.div>
