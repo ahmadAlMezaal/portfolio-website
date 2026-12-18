@@ -1,32 +1,23 @@
 "use client";
 
 import { motion } from "motion/react";
-import {
-  ExternalLink,
-  Github,
-  Star,
-  Globe,
-  FileText,
-  Lock,
-  Clock,
-  Hammer,
-  Layers,
-} from "lucide-react";
+import { ExternalLink, Github, Globe, FileText, Lock } from "lucide-react";
 import Image from "next/image";
-import type { ProjectLinkType, Project, ProjectStatus } from "@/types";
+import type { Project, ProjectLink, ProjectLinkType } from "@/types";
 import { useIsMobile } from "@/lib/hooks";
-import { shouldHideLinks } from "@/lib/projects";
+import { projectPlatform, shouldHideLinks } from "@/lib/projects";
+import { assetPath } from "@/lib/utils";
 import { cardVariants } from "@/lib/motion";
 
-const AppleIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+const AppStoreIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M8.8086 14.9194l6.1107-11.0368c.0837-.1513.1682-.302.2437-.4584.0685-.142.1267-.2854.1646-.4403.0803-.3259.0588-.6656-.066-.9767-.1238-.3095-.3417-.5678-.6201-.7355a1.4175 1.4175 0 0 0-.921-.1924c-.3207.043-.6135.1935-.8443.4288-.1094.1118-.1996.2361-.2832.369-.092.1463-.175.2979-.259.4492l-.3864.6979-.3865-.6979c-.0837-.1515-.1667-.303-.2587-.4492-.0837-.1329-.1739-.2572-.2835-.369-.2305-.2353-.5233-.3857-.844-.429a1.4181 1.4181 0 0 0-.921.1926c-.2784.1677-.4964.426-.6203.7355-.1246.311-.1461.6508-.066.9767.038.155.0962.2984.1648.4403.0753.1564.1598.307.2437.4584l1.248 2.2543-4.8625 8.7825H2.0295c-.1676 0-.3351-.0007-.5026.0092-.1522.009-.3004.0284-.448.0714-.3108.0906-.5822.2798-.7783.548-.195.2665-.3006.5929-.3006.9279 0 .3352.1057.6612.3006.9277.196.2683.4675.4575.7782.548.1477.043.296.0623.4481.0715.1675.01.335.009.5026.009h13.0974c.0171-.0357.059-.1294.1-.2697.415-1.4151-.6156-2.843-2.0347-2.843zM3.113 18.5418l-.7922 1.5008c-.0818.1553-.1644.31-.2384.4705-.067.1458-.124.293-.1611.452-.0785.3346-.0576.6834.0645 1.0029.1212.3175.3346.583.607.7549.2727.172.5891.2416.9013.1975.3139-.044.6005-.1986.8263-.4402.1072-.1148.1954-.2424.2772-.3787.0902-.1503.1714-.3059.2535-.4612L6 19.4636c-.0896-.149-.9473-1.4704-2.887-.9218m20.5861-3.0056a1.4707 1.4707 0 0 0-.779-.5407c-.1476-.0425-.2961-.0616-.4483-.0705-.1678-.0099-.3352-.0091-.503-.0091H18.648l-4.3891-7.817c-.6655.7005-.9632 1.485-1.0773 2.1976-.1655 1.0333.0367 2.0934.546 3.0004l5.2741 9.3933c.084.1494.167.299.2591.4435.0837.131.1739.2537.2836.364.231.2323.5238.3809.8449.4232.3192.0424.643-.0244.9217-.1899.2784-.1653.4968-.4204.621-.7257.1246-.3072.146-.6425.0658-.9641-.0381-.1529-.0962-.2945-.165-.4346-.0753-.1543-.1598-.303-.2438-.4524l-1.216-2.1662h1.596c.1677 0 .3351.0009.5029-.009.1522-.009.3007-.028.4483-.0705a1.4707 1.4707 0 0 0 .779-.5407A1.5386 1.5386 0 0 0 24 16.452a1.539 1.539 0 0 0-.3009-.9158Z" />
   </svg>
 );
 
-const AndroidIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M17.523 15.341c-.5 0-.906-.406-.906-.906s.406-.906.906-.906.906.406.906.906-.406.906-.906.906zm-11.046 0c-.5 0-.906-.406-.906-.906s.406-.906.906-.906.906.406.906.906-.406.906-.906.906zm11.4-6.328l1.994-3.455a.416.416 0 00-.72-.416l-2.02 3.5a12.16 12.16 0 00-5.13-1.102c-1.85 0-3.58.398-5.131 1.102l-2.02-3.5a.416.416 0 00-.72.416l1.994 3.455C2.696 10.947.5 14.14.5 17.833h23c0-3.693-2.196-6.886-5.623-8.82zM.5 18.833v3.334c0 .92.746 1.666 1.667 1.666h1.666c.92 0 1.667-.746 1.667-1.666v-3.334H.5zm18 0v3.334c0 .92.746 1.666 1.667 1.666h1.666c.92 0 1.667-.746 1.667-1.666v-3.334H18.5z" />
+const GooglePlayIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" />
   </svg>
 );
 
@@ -36,63 +27,221 @@ const linkIcons: Record<
 > = {
   website: Globe,
   github: Github,
-  appstore: AppleIcon,
-  playstore: AndroidIcon,
+  appstore: AppStoreIcon,
+  playstore: GooglePlayIcon,
   "case-study": FileText,
 };
 
-const ProjectPlaceholder = ({ status }: { status: ProjectStatus }) => {
-  if (status === "in_progress") {
+const slugOf = (title: string): string =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const WindowBar = ({ address }: { address?: boolean }) => (
+  <div className="flex items-center gap-[1.1cqw] px-[1.8cqw] py-[1.6cqw] border-b border-gray-700">
+    <span className="w-[1.5cqw] h-[1.5cqw] rounded-full bg-gray-700" />
+    <span className="w-[1.5cqw] h-[1.5cqw] rounded-full bg-gray-700" />
+    <span className="w-[1.5cqw] h-[1.5cqw] rounded-full bg-gray-700" />
+    {address && <span className="ml-[1cqw] flex-1 h-[1.8cqw] rounded-full bg-gray-800" />}
+  </div>
+);
+
+const Line = ({ width }: { width: string }) => (
+  <span
+    className="block h-[1.8cqw] rounded-full bg-[rgb(var(--accent-rgb)/0.26)]"
+    style={{ width }}
+  />
+);
+
+const PlaceholderObject = ({ project }: { project: Project }) => {
+  const platform = projectPlatform(project);
+  const logo = project.image && project.imageFit === "contain" ? project.image : null;
+
+  if (platform === "tools") {
     return (
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-orange-500/15 to-yellow-500/20" />
-        <div
-          className="absolute inset-0 opacity-30"
-          style={{
-            backgroundImage: `repeating-linear-gradient(
-              -45deg,
-              transparent,
-              transparent 10px,
-              rgba(251, 191, 36, 0.1) 10px,
-              rgba(251, 191, 36, 0.1) 20px
-            )`,
-          }}
-        />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Hammer className="w-16 h-16 text-amber-500/20" />
+      <div className="w-[46cqw] rounded-[1.4cqw] border border-gray-700 bg-gray-900">
+        <WindowBar />
+        <div className="flex flex-col gap-[1.6cqw] px-[2.2cqw] pt-[2.4cqw] pb-[3cqw] text-[max(12px,3.3cqw)] leading-tight text-gray-400 whitespace-nowrap overflow-hidden">
+          <span>
+            <span className="text-[rgb(var(--accent-rgb))]">$</span> {slugOf(project.title)}
+          </span>
+          <span className="block w-[2cqw] h-[3.6cqw] bg-[rgb(var(--accent-rgb))]" />
         </div>
       </div>
     );
   }
 
-  if (status === "private") {
+  if (platform === "web") {
     return (
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-600/30 via-gray-700/25 to-gray-800/30" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Lock className="w-16 h-16 text-gray-500/20" />
+      <div className="w-[38cqw] rounded-[1.4cqw] border border-gray-700 bg-gray-900">
+        <WindowBar address />
+        <div className="flex flex-col gap-[1.6cqw] px-[2.2cqw] pt-[2.4cqw] pb-[3cqw]">
+          {logo ? (
+            <span className="relative block h-[11cqw] w-[11cqw]">
+              <Image src={assetPath(logo)} alt="" fill sizes="80px" className="object-contain" />
+            </span>
+          ) : (
+            <>
+              <Line width="70%" />
+              <Line width="100%" />
+              <Line width="46%" />
+            </>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-600/20 via-pink-500/15 to-blue-500/20" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-500/10 via-transparent to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent" />
-      <div className="absolute inset-0 flex items-center justify-center">
-        <Layers className="w-16 h-16 text-purple-500/15" />
-      </div>
+    <div className="flex w-[20cqw] aspect-[9/17] flex-col items-center gap-[1.8cqw] rounded-[3.4cqw] border border-gray-700 bg-gray-900 px-[2.2cqw] py-[1.8cqw]">
+      <span className="h-[1.4cqw] w-[6cqw] shrink-0 rounded-full bg-gray-700" />
+      {logo ? (
+        <span className="relative mt-[5cqw] block h-[11cqw] w-[11cqw] overflow-hidden rounded-[2.6cqw]">
+          <Image src={assetPath(logo)} alt="" fill sizes="80px" className="object-cover" />
+        </span>
+      ) : (
+        <>
+          <span className="mt-[4cqw] w-full"><Line width="100%" /></span>
+          <span className="w-full"><Line width="70%" /></span>
+          <span className="w-full"><Line width="100%" /></span>
+        </>
+      )}
     </div>
   );
 };
 
-const COMPACT_TAG_LIMIT = 3;
+const ProjectPlaceholder = ({ project }: { project: Project }) => (
+  <div className="absolute inset-0 flex items-stretch justify-between gap-[4cqw] px-[6cqw] py-[5.5cqw] bg-[radial-gradient(110%_120%_at_100%_0%,rgb(var(--accent-rgb)/0.15),transparent_62%)]">
+    <div className="flex min-w-0 flex-col justify-between">
+      <span aria-hidden="true" className="text-[max(12px,3.6cqw)] tracking-wide text-gray-400">
+        <b className="text-[rgb(var(--accent-rgb))]">&gt;_</b> {projectPlatform(project)}
+      </span>
+      <span className="text-[8.2cqw] font-bold leading-[1.08] tracking-tight text-gray-100">
+        {project.title}
+      </span>
+    </div>
+    <div className="self-center shrink-0">
+      <PlaceholderObject project={project} />
+    </div>
+  </div>
+);
+
+const LinkButton = ({ link, small }: { link: ProjectLink; small?: boolean }) => {
+  const Icon = linkIcons[link.type] || ExternalLink;
+  return (
+    <a
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={link.label}
+      title={link.label}
+      className={`${
+        small ? "w-9 h-9" : "w-11 h-11"
+      } grid place-items-center rounded border border-[rgb(var(--accent-rgb))] bg-gray-900 text-[rgb(var(--accent-rgb))] transition-colors hover:bg-[rgb(var(--accent-rgb))] hover:text-[var(--background)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb))]`}
+    >
+      <Icon className={small ? "w-[17px] h-[17px]" : "w-5 h-5"} />
+    </a>
+  );
+};
+
+const LinkRow = ({ project }: { project: Project }) => (
+  <div className="flex flex-wrap gap-2">
+    {project.links.map((link) => {
+      const Icon = linkIcons[link.type] || ExternalLink;
+      return (
+        <a
+          key={`${link.type}-${link.url}`}
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded border border-gray-700 px-3 py-1.5 text-xs text-[rgb(var(--accent-rgb))] active:bg-[rgb(var(--accent-rgb)/0.12)]"
+        >
+          <Icon className="w-3.5 h-3.5" />
+          {link.label}
+        </a>
+      );
+    })}
+  </div>
+);
+
+export const ProjectThumb = ({
+  project,
+  small,
+  priority,
+  sizes,
+}: {
+  project: Project;
+  small?: boolean;
+  priority?: boolean;
+  sizes: string;
+}) => {
+  const isMobile = useIsMobile();
+  const hideLinks = shouldHideLinks(project);
+  const isPicture = Boolean(project.image) && project.imageFit !== "contain";
+
+  return (
+    <div className="@container relative aspect-[40/21] overflow-hidden bg-[var(--background)]">
+      {isPicture ? (
+        <>
+          <Image
+            src={assetPath(project.image as string)}
+            alt={project.title}
+            fill
+            className="object-cover"
+            sizes={sizes}
+            priority={priority}
+          />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.32),rgb(0_0_0/0.08)_45%,transparent_75%)]" />
+        </>
+      ) : (
+        <ProjectPlaceholder project={project} />
+      )}
+
+      {!isMobile && !hideLinks && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center gap-2.5 bg-black/50 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-within:opacity-100">
+          {project.links.map((link) => (
+            <LinkButton key={`${link.type}-${link.url}`} link={link} small={small} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Chips = ({ tags }: { tags: string[] }) => (
+  <ul className="flex flex-wrap gap-1.5">
+    {tags.map((tag) => (
+      <li
+        key={tag}
+        className="whitespace-nowrap rounded-[3px] border border-gray-700 bg-[rgb(var(--accent-rgb)/0.05)] px-2.5 py-0.5 text-xs text-gray-200"
+      >
+        {tag}
+      </li>
+    ))}
+  </ul>
+);
+
+const StatusTag = ({ project }: { project: Project }) => {
+  if (project.status === "in_progress") {
+    return (
+      <span className="shrink-0 whitespace-nowrap rounded-[3px] border border-amber-500/40 px-2 py-0.5 text-xs text-amber-400">
+        in progress
+      </span>
+    );
+  }
+  if (project.status === "private") {
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-gray-700 px-2 py-0.5 text-xs text-gray-400">
+        <Lock className="w-3 h-3" aria-hidden="true" />
+        private
+      </span>
+    );
+  }
+  return null;
+};
+
+const CARD_TAG_LIMIT = 4;
 
 export const ProjectCard = ({
   project,
-  variant = "full",
   priority,
 }: {
   project: Project;
@@ -101,172 +250,77 @@ export const ProjectCard = ({
 }) => {
   const isMobile = useIsMobile();
   const hideLinks = shouldHideLinks(project);
-  const imageFit = project.imageFit || "cover";
-  const isCompact = variant === "compact";
-  const visibleTags = isCompact
-    ? project.tags.slice(0, COMPACT_TAG_LIMIT)
-    : project.tags;
-  const hiddenTagCount = project.tags.length - visibleTags.length;
 
   return (
-    <motion.div
+    <motion.article
       variants={cardVariants}
-      className="group relative h-full"
-      whileHover={{ y: -10 }}
-      transition={{ duration: 0.3 }}
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] transition-colors duration-200 hover:border-[rgb(var(--accent-rgb)/0.5)]"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 rounded-2xl opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500" />
-
-      <div className="relative bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-xl border border-gray-200 dark:border-gray-700 h-full flex flex-col">
-        <div
-          className={`relative ${
-            isCompact ? "h-32" : "h-48"
-          } bg-gradient-to-br from-purple-600/10 via-pink-500/10 to-blue-500/10 overflow-hidden`}
-        >
-          {project.image ? (
-            <>
-              <Image
-                src={project.image}
-                alt={project.title}
-                fill
-                className={
-                  imageFit === "contain" ? "object-contain p-6" : "object-cover"
-                }
-                sizes={
-                  isCompact
-                    ? "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 86vw"
-                    : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                }
-                priority={priority ?? project.featured}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/15" />
-            </>
-          ) : (
-            <ProjectPlaceholder status={project.status || "live"} />
-          )}
-
-          <div className="absolute top-3 right-3 flex flex-col items-end gap-2 z-10">
-            {project.featured && (
-              <div className="flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-purple-600 to-pink-500 text-gray-900 text-xs font-bold rounded-full shadow-lg">
-                <Star className="w-3 h-3" />
-                Featured
-              </div>
-            )}
-
-            {project.status === "in_progress" && (
-              <div className="flex items-center gap-1 px-2.5 py-1 bg-amber-500/90 backdrop-blur-sm text-white text-xs font-medium rounded-full shadow-lg">
-                <Clock className="w-3 h-3" />
-                In Progress
-              </div>
-            )}
-            {project.status === "private" && (
-              <div className="flex items-center gap-1 px-2.5 py-1 bg-gray-600/90 backdrop-blur-sm text-white text-xs font-medium rounded-full shadow-lg">
-                <Lock className="w-3 h-3" />
-                Private
-              </div>
-            )}
-          </div>
-
-          {!isMobile && (
-            <motion.div
-              className="absolute inset-0 bg-gradient-to-r from-purple-600/90 via-pink-500/90 to-blue-500/90 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              initial={false}
-            >
-              {!hideLinks ? (
-                project.links.map((link) => {
-                  const IconComponent = linkIcons[link.type] || ExternalLink;
-                  return (
-                    <motion.a
-                      key={`${link.type}-${link.url}`}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={link.label}
-                      className="p-3 bg-white rounded-full text-gray-800 hover:scale-110 transition-transform shadow-lg"
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      <IconComponent className="w-5 h-5" />
-                    </motion.a>
-                  );
-                })
-              ) : (
-                <div className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium">
-                  <Lock className="w-4 h-4" />
-                  Available on request
-                </div>
-              )}
-            </motion.div>
-          )}
-        </div>
-
-        <div className={`${isCompact ? "p-4" : "p-6"} flex-1 flex flex-col`}>
-          <h3
-            className={`${
-              isCompact ? "text-base" : "text-xl"
-            } font-bold text-gray-800 dark:text-white mb-2`}
-          >
-            {project.title}
-          </h3>
-
-          {isCompact ? (
-            <div className="flex-1 mb-3">
-              <p className="text-gray-600 dark:text-gray-400 text-xs line-clamp-3">
-                {project.description}
-              </p>
-            </div>
-          ) : (
-            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 flex-1">
-              {project.description}
-            </p>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {visibleTags.map((tag) => (
-              <span
-                key={tag}
-                className={`${
-                  isCompact ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs"
-                } font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full`}
-              >
-                {tag}
-              </span>
-            ))}
-            {hiddenTagCount > 0 && (
-              <span className="px-2 py-0.5 text-[10px] font-medium border border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 rounded-full">
-                +{hiddenTagCount}
-              </span>
-            )}
-          </div>
-
-          {isMobile && !hideLinks && project.links.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
-              {project.links.map((link) => {
-                const IconComponent = linkIcons[link.type] || ExternalLink;
-                return (
-                  <a
-                    key={`mobile-${link.type}-${link.url}`}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 text-gray-900 text-xs font-bold rounded-full shadow-md active:scale-95 transition-transform"
-                  >
-                    <IconComponent className="w-3.5 h-3.5" />
-                    {link.label}
-                  </a>
-                );
-              })}
-            </div>
-          )}
-
-          {hideLinks && (
-            <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400 text-xs">
-              <Lock className="w-3 h-3" />
-              Available on request
-            </div>
-          )}
-        </div>
+      <div className="border-b border-[var(--card-border)]">
+        <ProjectThumb
+          project={project}
+          small
+          priority={priority}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        />
       </div>
-    </motion.div>
+
+      <div className="flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="text-base font-bold text-gray-100">{project.title}</h3>
+          <StatusTag project={project} />
+        </div>
+        {project.shippedAt && (
+          <p className="-mt-1 text-xs text-[rgb(var(--accent-rgb))]">
+            shipped at {project.shippedAt}
+          </p>
+        )}
+        <p className="flex-1 text-sm text-gray-400 line-clamp-3">
+          {project.summary ?? project.description}
+        </p>
+        <Chips tags={project.tags.slice(0, CARD_TAG_LIMIT)} />
+        {isMobile && !hideLinks && <LinkRow project={project} />}
+        {hideLinks && project.status !== "private" && (
+          <p className="flex items-center gap-1.5 text-xs text-gray-400">
+            <Lock className="w-3 h-3" aria-hidden="true" />
+            Available on request
+          </p>
+        )}
+      </div>
+    </motion.article>
+  );
+};
+
+export const ProjectFeature = ({
+  project,
+  priority,
+}: {
+  project: Project;
+  priority?: boolean;
+}) => {
+  const isMobile = useIsMobile();
+  const hideLinks = shouldHideLinks(project);
+
+  return (
+    <motion.article
+      variants={cardVariants}
+      className="group grid items-center gap-6 md:grid-cols-[minmax(0,13fr)_minmax(0,12fr)] md:gap-9"
+    >
+      <div className="overflow-hidden rounded-lg border border-[var(--card-border)]">
+        <ProjectThumb
+          project={project}
+          priority={priority}
+          sizes="(min-width: 768px) 50vw, 100vw"
+        />
+      </div>
+      <div className="flex flex-col gap-4">
+        <h3 className="text-2xl sm:text-3xl font-bold text-gray-100">{project.title}</h3>
+        <p className="max-w-[52ch] text-base leading-relaxed text-gray-400">
+          {project.description}
+        </p>
+        <Chips tags={project.tags} />
+        {isMobile && !hideLinks && <LinkRow project={project} />}
+      </div>
+    </motion.article>
   );
 };

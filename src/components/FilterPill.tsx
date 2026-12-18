@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { DecodeText } from "./DecodeText";
 
 type Props = {
   label: string;
@@ -13,17 +12,17 @@ type Props = {
 export const FilterPill = ({ label, isActive, onClick, badge }: Props) => {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`glitch-box px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+      aria-pressed={isActive}
+      className={`whitespace-nowrap rounded-[3px] px-3 py-1.5 text-sm lowercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb))] ${
         isActive
-          ? "bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 text-gray-900 shadow-lg shadow-purple-500/25"
-          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+          ? "bg-[rgb(var(--accent-rgb)/0.12)] text-[rgb(var(--accent-rgb))]"
+          : "text-gray-400 hover:text-gray-100"
       }`}
     >
-      <DecodeText className="glitch-text" text={label} />
-      {badge !== undefined && (
-        <span className="ml-1.5 font-mono text-xs opacity-70">{badge}</span>
-      )}
+      {label}
+      {badge !== undefined && <span className="ml-1.5 tabular-nums">{badge}</span>}
     </button>
   );
 };

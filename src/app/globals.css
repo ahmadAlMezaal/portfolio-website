@@ -323,7 +323,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .text-gradient {
-  @apply bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 bg-clip-text text-transparent;
+  color: rgb(var(--accent-rgb));
 }
 
 .theme-switching * {
@@ -593,15 +593,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 .hud-name {
   display: inline-block;
-  font-size: clamp(2rem, 6vw, 3.75rem);
+  font-size: clamp(2.25rem, 7vw, 4.25rem);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .hud-role {
   margin-top: 1rem;
-  font-size: 1.05rem;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
   font-weight: 600;
   color: var(--foreground);
 }
@@ -612,7 +612,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .crt-boot {
-  padding: 1.5rem 1.75rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3.5vw, 2.5rem);
   border: 1px solid rgb(var(--accent-rgb) / 0.3);
   background: rgb(var(--accent-rgb) / 0.03);
   color: rgb(var(--accent-rgb));
@@ -623,8 +623,9 @@ h1, h2, h3, h4, h5, h6 {
 .crt-prompt { color: rgb(var(--accent-rgb) / 0.55); }
 .crt-name {
   display: inline-block;
-  font-size: clamp(1.6rem, 5.5vw, 3rem);
+  font-size: clamp(1.75rem, 6vw, 3.75rem);
   font-weight: 800;
+  line-height: 1.05;
   letter-spacing: 0.06em;
   color: rgb(var(--accent-rgb));
   padding: 0.15rem 0;

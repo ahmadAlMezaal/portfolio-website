@@ -51,24 +51,25 @@ src/
 ├── components/
 │   ├── Navbar.tsx        # Top nav + status pill + mobile menu
 │   ├── NavAnchor.tsx     # Path-aware nav link (hash links work from any route)
-│   ├── Hero.tsx          # Hero section
-│   ├── HeroIntro.tsx     # Hero copy, per-theme nameplate treatments
-│   ├── HeroBackground.tsx# Hero-only background accents
-│   ├── About.tsx         # About + stats or focus chips
-│   ├── Skills.tsx        # Skills as tags
+│   ├── Hero.tsx          # Identity strip: name, title line, status, contact and CV
+│   ├── HeroIntro.tsx     # Per-theme nameplate treatments (owns the h1)
+│   ├── About.tsx         # Bio, currently learning, skills as chips
+│   ├── CurrentlyLearning.tsx # "Currently learning" block with a spinner
 │   ├── Experience.tsx    # Work timeline (single role or promotions)
-│   ├── Projects.tsx      # Featured projects on the home page
+│   ├── Projects.tsx      # Home: featured rows, then a grid of the next six
 │   ├── ProjectsShowcase.tsx # Full grid + search and filtering on /projects
-│   ├── ProjectCard.tsx   # Shared project card
+│   ├── ProjectCard.tsx   # Card, large row, thumbnail and code-drawn placeholder
 │   ├── FilterPill.tsx    # Shared filter pill
 │   ├── Learnings.tsx     # Field Notes cards with tabbed code editor
 │   ├── Bookmarks.tsx     # Bookmark manager: folder sidebar + link rows
 │   ├── BookmarksMenu.tsx # Navbar star menu with cascading folder submenus
-│   ├── Contact.tsx       # Contact form and info
+│   ├── Contact.tsx       # Globe panel beside the contact buttons
 │   ├── AvailabilityPanel.tsx # "whereami" panel: globe, location, local time
 │   ├── Globe.tsx         # Spinnable dotted globe with a pin on your location
-│   ├── Footer.tsx        # Footer with links
-│   ├── SectionHeading.tsx# Shared section title (glitch cycles)
+│   ├── Footer.tsx        # Sign-off row: socials and name
+│   ├── SectionHeading.tsx# Shared section title with the palette's prompt
+│   ├── ShellLine.tsx     # A prompt plus a command in the palette's dialect
+│   ├── NotFoundTerminal.tsx # 404 terminal listing the site's pages
 │   ├── SectionBackground.tsx # Per-section background accents
 │   ├── ThemeBackground.tsx   # Per-theme global background layer
 │   ├── MatrixRain.tsx    # Matrix code-rain canvas
@@ -98,6 +99,7 @@ src/
 │   ├── places.ts         # City gazetteer; resolves location → coordinates
 │   ├── social.tsx        # Social platform icons + labels
 │   ├── glyphs.ts         # Character sets for decode/rain effects
+│   ├── shell.ts          # Per-palette prompts and command wording
 │   └── utils.ts          # assetPath, getBasePath, isTyping, isCvAvailable
 └── types/
     └── index.ts          # Shared interfaces (import from "@/types")
@@ -182,11 +184,13 @@ and the unused Next.js placeholder SVGs.
   the footer's "Make it yours" strip (`MakeItYours.tsx`) with a copyable
   `git clone` line, and the whole strip renders nothing without it
 - `personalInfo`: Name, title, bio, email, status, social links; optional
+  `headline` is the line after the title in the hero (falls back to
+  `tagline`); optional
   `coordinates` (`{ lat, lon }`) pins the contact globe exactly, overriding the
   city lookup described under The Globe; optional
   `knowsAbout` (array of strings) becomes the Person schema's `knowsAbout`,
   and is omitted when absent
-- `roles`: Typing animation roles
+- `roles`: Role titles (no longer shown in the hero)
 - `stats`: Career statistics
 - `skills`: Categorized skills (displayed as tags, no percentages)
 - `experiences`: Work history (supports single role or multiple roles/promotions)
@@ -194,7 +198,8 @@ and the unused Next.js placeholder SVGs.
 - `education`: Educational background
 - `certifications`: Professional certifications
 - `learnings` (optional): Field Notes entries for the /learnings page
-- `currentlyLearning` (optional): "currently exploring" chips on /learnings
+- `currentlyLearning` (optional): the "Currently learning" block in About and
+  on /learnings
 - `focusAreas` (optional): qualitative chips in About; replace the numeric stats
 - `bookmarks` (optional): folders of shared links for the /bookmarks page
 
@@ -206,6 +211,7 @@ first, then `data.config.example.ts` for a filled-in example.
 The `status` field in personalInfo accepts one of these predefined values:
 - `"Open to Opportunities"` - Looking for new roles
 - `"Open to Freelance"` - Available for freelance work
+- `"Open to Work"` - Looking for work of any kind
 - `"Currently Employed"` - Not actively looking
 - `"Available for Hire"` - Ready to start immediately
 - `"Not Available"` - Not taking on work
@@ -293,19 +299,30 @@ Projects use a flexible `links` array instead of fixed `liveUrl`/`githubUrl` fie
 **Link icons mapping:**
 - `website` -> Globe icon
 - `github` -> GitHub icon
-- `appstore` -> Apple icon
-- `playstore` -> Smartphone icon
+- `appstore` -> App Store mark (hand-authored SVG in `ProjectCard.tsx`)
+- `playstore` -> Google Play mark (hand-authored SVG in `ProjectCard.tsx`)
 - `case-study` -> FileText icon
 
 **Special cases:**
-- `status` is `live` (default, no badge), `in_progress` (amber badge), or
-  `private` (grey badge, links hidden)
-- Empty `links: []` array shows "Private / available on request" badge
-- `image: null` or missing image shows a gradient placeholder with folder icon
-- `imageFit: "contain"` suits logos; `"cover"` is the default
-- `platform` is `"web"`, `"mobile"` or `"tools"`. It drives the tabs on the
-  home carousel and the filter pills on `/projects`, so the two surfaces
-  always agree. `tools` covers CLIs, MCP servers and agents, meaning anything
+- Links show as icon buttons over the thumbnail on hover, and as labelled
+  buttons under it on phones, which have no hover
+- `status` is `live` (default, no tag), `in_progress` (amber tag), or
+  `private` (grey tag, links hidden)
+- Empty `links: []` array shows "Available on request"
+- `image: null` or missing image gets a placeholder drawn in code: the title
+  beside a terminal, browser window or phone, chosen by `platform`
+- `imageFit: "contain"` marks the image as a logo, which sits inside that
+  placeholder (on the phone or in the window) instead of filling the
+  thumbnail; `"cover"` is the default and suits 1200×630 share cards
+- `summary` (optional) is the short line on cards; the large home rows and
+  search use `description`. Without it, cards clamp `description`
+- `shippedAt` (optional) names the company a project was built at, shown as
+  "shipped at …" under the title
+- `featured` marks the large rows at the top of the home page, capped at
+  three. The grid under them takes the next six in `sortProjects` order, and
+  array order decides ties, so order the array as you want the page read
+- `platform` is `"web"`, `"mobile"` or `"tools"`. It drives the filter on
+  `/projects` and the placeholder drawing. `tools` covers CLIs, MCP servers and agents, meaning anything
   whose surface is a terminal or another developer's editor.
 
   It is optional: `projectPlatform()` in `lib/projects.ts` infers it from an
@@ -315,14 +332,11 @@ Projects use a flexible `links` array instead of fixed `liveUrl`/`githubUrl` fie
   `Automation`, …), and falls back to `web`. Tags are a weak tell, so set
   `platform` explicitly and the inference never runs.
 
-  The home rail is deliberately **not** featured-only. It takes each
-  platform's projects in `sortProjects` order, which puts featured first, and
-  caps at `RAIL_LIMIT`. Partitioning featured projects three ways left the
-  `web` tab holding a single card, and a quarter-full row reads as broken.
 
 ### Learnings / Field Notes
 
-The `/learnings` page renders `learnings` entries as expandable cards with a
+The `/learnings` page renders `learnings` entries as an editor: a tree of
+notes grouped by category, and the open note with a
 code-editor block. Each entry requires code in all three languages,
 `typescript`, `go` and `python`, which become the editor's filename tabs.
 
@@ -344,8 +358,8 @@ code-editor block. Each entry requires code in all three languages,
 `category` is `"pattern" | "law" | "paradigm" | "principle"`.
 
 Highlighting happens at build time via shiki (`src/lib/highlight.ts`), so no
-highlighter ships to the client. `currentlyLearning` renders as chips in the
-page header. Both fields are optional; the page shows an empty state without
+highlighter ships to the client. `currentlyLearning` renders as the
+"Currently learning" block in the page header. Both fields are optional; the page shows an empty state without
 them.
 
 ### Bookmarks
@@ -385,9 +399,10 @@ Conventions:
 - `sync-data.ts` validates every folder and link, so a malformed `kind` or a
   non-absolute URL fails the build rather than shipping a broken row.
 
-Folder selection comes from the URL hash first, then the first folder; the
-search box filters across every folder at once and shows which folder each hit
-came from.
+Folder selection comes from the URL hash first, then All bookmarks, which
+lists every folder grouped under its name and description; the search box
+filters across every folder at once and shows which folder each hit came
+from.
 
 Search is token-based, not substring: the query is split on non-alphanumerics
 and every token must match a word in the title, folder, host, kind or note,
@@ -779,7 +794,7 @@ content, not code: comments there are fine and should be left alone.
   `data.ts` → components; never hardcode personal data in components
 - Never hardcode a themed colour; use the CSS variables or `THEMES` swatches
   (see Theme System)
-- The Skills component displays skills as tags (no progress bars/percentages)
+- Skills display as chips in About (no progress bars/percentages)
 - Metadata in layout.tsx imports from config, not hardcoded
 - Shared hooks live in `lib/hooks.ts` and shared motion variants in
   `lib/motion.ts`, so reach for those before writing a local copy

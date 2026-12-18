@@ -1,274 +1,69 @@
 "use client";
 
 import { motion } from "motion/react";
-import { MapPin, Briefcase, GraduationCap, Heart, Code2, Database, Cloud, Terminal } from "lucide-react";
-import { personalInfo, stats, focusAreas } from "@/lib/data";
-import { useShouldReduceMotion } from "@/lib/hooks";
-import { SectionBackground } from "./SectionBackground";
+import { personalInfo, skills, currentlyLearning } from "@/lib/data";
 import { SectionHeading } from "./SectionHeading";
+import { CurrentlyLearning } from "./CurrentlyLearning";
 import { sectionContainerVariants, sectionItemVariants, useSectionInView } from "@/lib/motion";
 
 export const About = () => {
   const { ref, isInView } = useSectionInView();
-  const shouldReduceMotion = useShouldReduceMotion();
-
-  const initials = personalInfo.name
-    .split(" ")
-    .map((n) => n[0])
-    .join("");
-
-  const letterVariants = {
-    hidden: { opacity: 0, y: 20, rotateX: -90 },
-    visible: (i: number) => ({
-      opacity: 1,
-      y: 0,
-      rotateX: 0,
-      transition: {
-        delay: 0.3 + i * 0.15,
-        duration: 0.6,
-        ease: "easeOut" as const,
-      },
-    }),
-  };
-
-  const floatingIcons = [
-    { Icon: Code2, color: "text-purple-500", position: "top-4 right-4", delay: 0 },
-    { Icon: Database, color: "text-pink-500", position: "top-1/4 -right-2", delay: 0.5 },
-    { Icon: Cloud, color: "text-blue-500", position: "bottom-1/4 -right-2", delay: 1 },
-    { Icon: Terminal, color: "text-green-500", position: "bottom-4 right-4", delay: 1.5 },
-    { Icon: Briefcase, color: "text-purple-600", position: "top-4 left-4", delay: 0.25 },
-    { Icon: GraduationCap, color: "text-pink-500", position: "top-1/4 -left-2", delay: 0.75 },
-    { Icon: Heart, color: "text-red-500", position: "bottom-1/4 -left-2", delay: 1.25 },
-  ];
 
   return (
-    <section id="about" className="relative py-20 section-tint overflow-hidden">
-      {!shouldReduceMotion && <SectionBackground type="particles" />}
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="about" className="relative py-16 sm:py-20 section-tint">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           ref={ref}
           variants={sectionContainerVariants}
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
         >
-          <motion.div variants={sectionItemVariants} className="text-center mb-16">
-            <SectionHeading
-              title="About Me"
-              subtitle="Get to know me better - my background, passions, and what drives me"
-              cycle={1}
-            />
+          <motion.div variants={sectionItemVariants} className="mb-10">
+            <SectionHeading title="About" path="about" cycle={1} />
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div variants={sectionItemVariants} className="relative">
-              <div className="relative w-80 h-80 mx-auto">
-                {shouldReduceMotion ? (
-                  <>
-                    <div className="absolute inset-0 rounded-full border-2 border-dashed border-purple-500/30">
-                      {[...Array(8)].map((_, i) => (
-                        <div
-                          key={i}
-                          className="absolute w-2 h-2 bg-purple-500 rounded-full opacity-70"
-                          style={{
-                            top: '50%',
-                            left: '50%',
-                            transform: `rotate(${i * 45}deg) translateX(158px) translateY(-50%)`,
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div className="absolute inset-6 rounded-full border-2 border-pink-500/20" />
-                    <div className="absolute inset-12 rounded-full border-2 border-blue-500/30" />
-                    <div className="absolute inset-16 rounded-full bg-gradient-to-br from-purple-600/20 via-pink-500/20 to-blue-500/20 blur-xl" />
-                  </>
-                ) : (
-                  <>
-                    <motion.div
-                      className="absolute inset-0 rounded-full border-2 border-dashed border-purple-500/30"
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                    >
-                      {[...Array(8)].map((_, i) => (
-                        <motion.div
-                          key={i}
-                          className="absolute w-2 h-2 bg-purple-500 rounded-full"
-                          style={{
-                            top: '50%',
-                            left: '50%',
-                            transform: `rotate(${i * 45}deg) translateX(158px) translateY(-50%)`,
-                          }}
-                          animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
-                          transition={{ duration: 2, repeat: Infinity, delay: i * 0.25 }}
-                        />
-                      ))}
-                    </motion.div>
-                    <motion.div
-                      className="absolute inset-6 rounded-full border-2 border-pink-500/20"
-                      animate={{ rotate: -360 }}
-                      transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                    />
-                    <motion.div
-                      className="absolute inset-12 rounded-full border-2 border-blue-500/30"
-                      animate={{ rotate: 360, scale: [1, 1.02, 1] }}
-                      transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                    />
-                    <motion.div
-                      className="absolute inset-16 rounded-full bg-gradient-to-br from-purple-600/20 via-pink-500/20 to-blue-500/20 blur-xl"
-                      animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}
-                      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    />
-                  </>
-                )}
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
+            <motion.p
+              variants={sectionItemVariants}
+              className="max-w-[62ch] whitespace-pre-line text-base sm:text-lg leading-relaxed text-gray-200"
+            >
+              {personalInfo.bio}
+            </motion.p>
 
-                <div className="absolute inset-16 rounded-full bg-gradient-to-br from-purple-600 via-pink-500 to-blue-500 p-1 shadow-2xl shadow-purple-500/25">
-                  <div className="w-full h-full rounded-full bg-gray-100 dark:bg-[var(--background)] flex items-center justify-center overflow-hidden">
-                    <div className="flex items-center justify-center perspective-1000">
-                      {initials.split("").map((letter, i) => (
-                        <motion.span
-                          key={i}
-                          custom={i}
-                          variants={letterVariants}
-                          initial="hidden"
-                          animate={isInView ? "visible" : "hidden"}
-                          className="text-5xl sm:text-6xl font-bold font-display tracking-tight bg-gradient-to-br from-purple-600 via-pink-500 to-blue-500 bg-clip-text text-transparent inline-block"
-                          style={{ transformStyle: "preserve-3d" }}
-                          whileHover={shouldReduceMotion ? undefined : {
-                            scale: 1.2,
-                            rotateY: 15,
-                            transition: { duration: 0.2 }
-                          }}
-                        >
-                          {letter}
-                        </motion.span>
-                      ))}
-                    </div>
-
-                    {!shouldReduceMotion && (
-                      <motion.div
-                        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12"
-                        animate={{ x: ["-200%", "200%"] }}
-                        transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {floatingIcons.map(({ Icon, color, position, delay }, index) => (
-                  shouldReduceMotion ? (
-                    <div
-                      key={index}
-                      className={`absolute ${position} p-3 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700`}
-                    >
-                      <Icon className={`w-5 h-5 ${color}`} />
-                    </div>
-                  ) : (
-                    <motion.div
-                      key={index}
-                      className={`absolute ${position} p-3 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700`}
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={isInView ? {
-                        opacity: 1,
-                        scale: 1,
-                        y: [0, -8, 0],
-                      } : {}}
-                      transition={{
-                        opacity: { delay: 0.5 + delay, duration: 0.3 },
-                        scale: { delay: 0.5 + delay, duration: 0.3 },
-                        y: { delay: 0.8 + delay, duration: 2 + index * 0.3, repeat: Infinity, ease: "easeInOut" },
-                      }}
-                      whileHover={{ scale: 1.2, rotate: 10 }}
-                    >
-                      <Icon className={`w-5 h-5 ${color}`} />
-                    </motion.div>
-                  )
-                ))}
-
-                {!shouldReduceMotion && (
-                  <>
-                    <motion.div
-                      className="absolute w-3 h-3 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 shadow-lg shadow-purple-500/50"
-                      style={{ top: "50%", left: "50%" }}
-                      animate={{
-                        rotate: 360,
-                        x: [0, 140, 0, -140, 0],
-                        y: [-140, 0, 140, 0, -140],
-                      }}
-                      transition={{
-                        duration: 8,
-                        repeat: Infinity,
-                        ease: "linear",
-                      }}
-                    />
-                    <motion.div
-                      className="absolute w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500 shadow-lg shadow-blue-500/50"
-                      style={{ top: "50%", left: "50%" }}
-                      animate={{
-                        rotate: -360,
-                        x: [0, -120, 0, 120, 0],
-                        y: [120, 0, -120, 0, 120],
-                      }}
-                      transition={{
-                        duration: 6,
-                        repeat: Infinity,
-                        ease: "linear",
-                      }}
-                    />
-                  </>
-                )}
-              </div>
-            </motion.div>
-
-            <motion.div variants={sectionItemVariants} className="space-y-6">
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                <MapPin className="w-5 h-5 text-purple-600" />
-                <span>{personalInfo.location}</span>
-              </div>
-
-              <p className="text-lg text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
-                {personalInfo.bio}
-              </p>
-
-              {focusAreas.length > 0 ? (
-                <div className="flex flex-wrap gap-3 pt-6">
-                  {focusAreas.map((area, index) => (
-                    <motion.span
-                      key={area}
-                      className="px-4 py-2 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 text-sm font-medium"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                      transition={{ delay: 0.5 + index * 0.1 }}
-                      whileHover={{ scale: 1.05, y: -2 }}
-                    >
-                      <span className="text-gradient">
-                        {area}
-                      </span>
-                    </motion.span>
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
-                  {stats.map((stat, index) => (
-                    <motion.div
-                      key={stat.label}
-                      className="text-center p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg"
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                      transition={{ delay: 0.5 + index * 0.1 }}
-                      whileHover={{ scale: 1.05, y: -5 }}
-                    >
-                      <div className="text-3xl font-bold font-display tracking-tight text-gradient">
-                        {stat.value}
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                        {stat.label}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </motion.div>
+            {currentlyLearning.length > 0 && (
+              <motion.div variants={sectionItemVariants}>
+                <CurrentlyLearning items={currentlyLearning} />
+              </motion.div>
+            )}
           </div>
+
+          {skills.length > 0 && (
+            <motion.dl
+              id="skills"
+              variants={sectionItemVariants}
+              className="mt-12 grid scroll-mt-24 gap-x-5 gap-y-4 border-t border-gray-800 pt-6 md:grid-cols-[180px_1fr]"
+            >
+              {skills.map((category) => (
+                <div key={category.category} className="contents">
+                  <dt className="pt-1 text-sm lowercase text-[rgb(var(--accent-rgb))]">
+                    {category.category}
+                  </dt>
+                  <dd className="mb-3 md:mb-0">
+                    <ul className="flex flex-wrap gap-1.5">
+                      {category.items.map((skill) => (
+                        <li
+                          key={skill.name}
+                          className="whitespace-nowrap rounded-[3px] border border-gray-700 bg-[rgb(var(--accent-rgb)/0.05)] px-2.5 py-0.5 text-xs sm:text-sm text-gray-200"
+                        >
+                          {skill.name}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ))}
+            </motion.dl>
+          )}
         </motion.div>
       </div>
     </section>

@@ -146,12 +146,8 @@ export const Experience = () => {
           initial="hidden"
           animate={isInView ? "visible" : "hidden"}
         >
-          <motion.div variants={sectionItemVariants} className="text-center mb-16">
-            <SectionHeading
-              title="Work Experience"
-              subtitle="My professional journey and career highlights"
-              cycle={2}
-            />
+          <motion.div variants={sectionItemVariants} className="mb-14">
+            <SectionHeading title="Work Experience" path="experience" cycle={2} />
           </motion.div>
 
           <div className="relative">

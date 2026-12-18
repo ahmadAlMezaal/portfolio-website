@@ -6,6 +6,7 @@ const absoluteUrl = z.string().regex(/^https?:\/\//, "must be an absolute http(s
 const statusOption = z.enum([
   "Open to Opportunities",
   "Open to Freelance",
+  "Open to Work",
   "Currently Employed",
   "Available for Hire",
   "Not Available",
@@ -51,6 +52,7 @@ const personalInfo = z.object({
   name: z.string(),
   title: z.string(),
   tagline: z.string(),
+  headline: z.string().optional(),
   status: statusOption,
   email: z.string(),
   location: z.string(),
@@ -101,6 +103,8 @@ const projectLink = z.object({
 const project = z.object({
   title: z.string(),
   description: z.string(),
+  summary: z.string().optional(),
+  shippedAt: z.string().optional(),
   image: z.string().nullish(),
   imageFit: z.enum(["cover", "contain"]).optional(),
   tags: z.array(z.string()),

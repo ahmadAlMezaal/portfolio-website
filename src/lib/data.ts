@@ -32,9 +32,9 @@ export const focusAreas: string[] = config.focusAreas ?? [];
 export const bookmarks: BookmarkFolder[] = config.bookmarks ?? [];
 
 export const navLinks: NavLink[] = [
+  { name: "Work", href: "#projects" },
   { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
   { name: "Learnings", href: "/learnings" },
+  ...(bookmarks.length > 0 ? [{ name: "Bookmarks", href: "/bookmarks" }] : []),
   { name: "Contact", href: "#contact" },
 ];

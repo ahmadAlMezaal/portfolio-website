@@ -1,6 +1,7 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { X } from "lucide-react";
+import { ShellLine } from "./ShellLine";
 
 export const ProjectSearch = ({
   value,
@@ -13,37 +14,31 @@ export const ProjectSearch = ({
   resultCount: number | null;
   totalCount: number;
 }) => (
-  <div className="mb-6">
-    <div className="flex justify-center">
-      <label className="flex items-center gap-2 w-full max-w-lg px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus-within:border-[rgb(var(--accent-rgb)/0.6)] transition-colors">
-        <Search className="w-4 h-4 shrink-0 text-[rgb(var(--accent-rgb))]" />
-        <span className="shrink-0 text-sm text-[rgb(var(--accent-rgb))] select-none">
-          $ grep projects
-        </span>
-        <input
-          type="text"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="name, tag or tech…"
-          autoComplete="off"
-          spellCheck={false}
-          aria-label="Search projects"
-          className="flex-1 min-w-0 bg-transparent border-0 outline-none text-sm text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
-        />
-        {value.length > 0 && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            aria-label="Clear search"
-            className="shrink-0 text-gray-400 hover:text-[rgb(var(--accent-rgb))] transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </label>
-    </div>
-
-    <p className="h-5 mt-2 text-center text-xs text-gray-500 dark:text-gray-400">
+  <div className="flex w-full flex-col gap-1.5 sm:w-auto">
+    <label className="flex w-full items-center gap-2 rounded-[3px] border border-gray-700 bg-[var(--background)] px-3 py-2 transition-colors focus-within:border-[rgb(var(--accent-rgb)/0.6)] sm:w-[22rem]">
+      <ShellLine command="grep" className="shrink-0 select-none text-sm text-gray-400" />
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="name, tag or tech"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Search projects"
+        className="min-w-0 flex-1 border-0 bg-transparent text-sm text-gray-100 outline-none placeholder:text-gray-400"
+      />
+      {value.length > 0 && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Clear search"
+          className="shrink-0 text-gray-400 transition-colors hover:text-[rgb(var(--accent-rgb))]"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+    </label>
+    <p className="sr-only" aria-live="polite">
       {resultCount === null ? "" : `${resultCount} of ${totalCount} projects`}
     </p>
   </div>
