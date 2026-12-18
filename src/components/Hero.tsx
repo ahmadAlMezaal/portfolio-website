@@ -23,7 +23,7 @@ export const Hero = () => {
         <HeroIntro />
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] border border-gray-700 px-3 py-1.5 text-xs text-[rgb(var(--accent-rgb))]">
+          <span className="inline-flex sm:hidden items-center gap-2 whitespace-nowrap rounded-[3px] border border-gray-700 px-3 py-1.5 text-xs text-[rgb(var(--accent-rgb))]">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[rgb(var(--accent-rgb))]" />
             {personalInfo.status}
           </span>
