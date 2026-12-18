@@ -122,16 +122,11 @@ export const ThemeSwitcher = ({
         aria-expanded={open}
         aria-label="Switch theme (press T to cycle)"
         title="Switch theme (press T to cycle)"
-        whileHover={{ scale: 1.12 }}
+        whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.9 }}
-        className={`flex items-center justify-center ${buttonSize} rounded-full bg-gray-100 dark:bg-gray-800 border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent ${
-          floating ? "backdrop-blur-lg" : ""
-        }`}
+        className={`flex items-center justify-center ${buttonSize} rounded-full bg-[var(--card-bg)] border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent`}
         style={{
           borderColor: `${active.swatch}55`,
-          boxShadow: floating
-            ? `0 4px 20px ${active.swatch}44, 0 0 10px ${active.swatch}33`
-            : `0 0 10px ${active.swatch}33`,
           color: active.swatch,
           ["--tw-ring-color" as string]: active.swatch,
         }}

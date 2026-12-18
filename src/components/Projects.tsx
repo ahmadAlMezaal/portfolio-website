@@ -1,57 +1,31 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import Link from "next/link";
 import { projects } from "@/lib/data";
-import { filterByPlatform, searchProjects, sortProjects } from "@/lib/projects";
+import { sortProjects } from "@/lib/projects";
 import {
   gridContainerVariants,
   cardVariants,
   useSectionInView,
 } from "@/lib/motion";
-import { ProjectCard } from "@/components/ProjectCard";
-import { ProjectCarousel } from "@/components/ProjectCarousel";
-import { PlatformTabs } from "@/components/PlatformTabs";
-import { ProjectSearch } from "@/components/ProjectSearch";
+import { ProjectCard, ProjectFeature } from "@/components/ProjectCard";
 import { SectionHeading } from "@/components/SectionHeading";
-import type { ProjectPlatform } from "@/types";
+import { ShellLine } from "@/components/ShellLine";
 
-const PLATFORM_ORDER: ProjectPlatform[] = ["web", "mobile", "tools"];
+const FEATURE_LIMIT = 3;
+const MORE_LIMIT = 6;
 
-const RAIL_LIMIT = 6;
+const sorted = sortProjects(projects);
+const features = sorted.filter((project) => project.featured).slice(0, FEATURE_LIMIT);
+const more = sorted.filter((project) => !features.includes(project)).slice(0, MORE_LIMIT);
+const shownCount = features.length + more.length;
 
 export const Projects = () => {
   const { ref, isInView } = useSectionInView();
-  const [query, setQuery] = useState("");
-
-  const sorted = useMemo(() => sortProjects(projects), []);
-
-  const rails = useMemo(
-    () =>
-      PLATFORM_ORDER.map((platform) => ({
-        platform,
-        projects: filterByPlatform(sorted, platform).slice(0, RAIL_LIMIT),
-      })).filter((rail) => rail.projects.length > 0),
-    [sorted]
-  );
-
-  const [platform, setPlatform] = useState<ProjectPlatform>(
-    () => rails[0]?.platform ?? "web"
-  );
-
-  const activeRail = rails.find((rail) => rail.platform === platform) ?? rails[0];
-
-  const trimmed = query.trim();
-  const results = useMemo(
-    () => (trimmed ? searchProjects(sorted, trimmed) : []),
-    [sorted, trimmed]
-  );
-
-  const isSearching = trimmed.length > 0;
-  const railProjects = activeRail?.projects ?? [];
 
   return (
-    <section id="projects" className="py-20">
+    <section id="projects" className="py-16 sm:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           ref={ref}
@@ -60,62 +34,44 @@ export const Projects = () => {
           animate={isInView ? "visible" : "hidden"}
         >
           <motion.div variants={cardVariants} className="mb-10">
-            <SectionHeading title="Featured Projects" path="projects" cycle={3} />
+            <SectionHeading title="Selected work" path="work" cycle={3} />
           </motion.div>
 
-          <motion.div variants={cardVariants}>
-            <ProjectSearch
-              value={query}
-              onChange={setQuery}
-              resultCount={isSearching ? results.length : null}
-              totalCount={projects.length}
-            />
-          </motion.div>
+          {features.length > 0 && (
+            <div className="flex flex-col gap-10 sm:gap-8">
+              {features.map((project, index) => (
+                <ProjectFeature
+                  key={project.title}
+                  project={project}
+                  priority={index === 0}
+                />
+              ))}
+            </div>
+          )}
 
-          {isSearching ? (
-            results.length > 0 ? (
-              <motion.div
-                key="results"
-                className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"
-                variants={gridContainerVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                {results.map((project) => (
-                  <ProjectCard
-                    key={project.title}
-                    project={project}
-                    variant="compact"
-                  />
+          {more.length > 0 && (
+            <div className={features.length > 0 ? "mt-16" : ""}>
+              <motion.p variants={cardVariants} className="mb-6 text-sm text-gray-400">
+                <ShellLine command="more" />
+              </motion.p>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {more.map((project) => (
+                  <ProjectCard key={project.title} project={project} />
                 ))}
-              </motion.div>
-            ) : (
-              <p className="text-center text-gray-500 dark:text-gray-400 py-16 text-sm">
-                No project matches{" "}
-                <span className="text-[rgb(var(--accent-rgb))]">{trimmed}</span>
-                .
-              </p>
-            )
-          ) : (
-            <>
-              {rails.length > 1 && (
-                <motion.div variants={cardVariants}>
-                  <PlatformTabs
-                    tabs={rails.map((rail) => ({
-                      platform: rail.platform,
-                      count: rail.projects.length,
-                    }))}
-                    active={platform}
-                    onChange={setPlatform}
-                  />
-                </motion.div>
-              )}
+              </div>
+            </div>
+          )}
 
-              <ProjectCarousel
-                projects={railProjects}
-                remainingCount={projects.length - railProjects.length}
-              />
-            </>
+          {projects.length > 0 && (
+            <motion.p variants={cardVariants} className="mt-8 text-sm text-gray-400">
+              {shownCount} of {projects.length} shown.{" "}
+              <Link
+                href="/projects/"
+                className="text-[rgb(var(--accent-rgb))] underline-offset-4 hover:underline"
+              >
+                <ShellLine command="all" />
+              </Link>
+            </motion.p>
           )}
         </motion.div>
       </div>

@@ -11,7 +11,7 @@ export const AvailabilityPanel = () => {
   const coordinates = resolveCoordinates(personalInfo);
 
   return (
-    <div className="h-full flex flex-col p-4 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <div className="h-full flex flex-col p-4 rounded-md border border-[var(--card-border)] bg-[var(--card-bg)]">
       <p className="font-mono text-xs text-gray-500 dark:text-gray-400">
         <span className="text-[rgb(var(--accent-rgb))]">$</span> whereami
       </p>

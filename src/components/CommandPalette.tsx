@@ -13,7 +13,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   User,
-  Code2,
   FolderGit2,
   Mail,
   Download,
@@ -82,9 +81,9 @@ const fuzzyScore = (query: string, text: string): number => {
 
 const NAV_ICONS: Record<string, ReactNode> = {
   "#about": <User size={16} />,
-  "#skills": <Code2 size={16} />,
   "#projects": <FolderGit2 size={16} />,
   "/learnings": <BookOpen size={16} />,
+  "/bookmarks": <Bookmark size={16} />,
   "#contact": <Mail size={16} />,
 };
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { DecodeText } from "./DecodeText";
+import { useTheme } from "./ThemeProvider";
+import { shellPath } from "@/lib/shell";
 
 type Props = {
   title: string;
@@ -17,6 +19,7 @@ export const SectionHeading = ({
   as: Tag = "h2",
   cycle = 1,
 }: Props) => {
+  const { theme } = useTheme();
   const titleText = (
     <DecodeText
       className={`glitch-text glitch-idle glitch-delay-${cycle} inline-block text-gradient`}
@@ -34,7 +37,7 @@ export const SectionHeading = ({
               aria-hidden="true"
               className="text-sm sm:text-base font-medium tracking-normal text-gray-500"
             >
-              ~/{path} $
+              {shellPath(theme, path)}
             </span>
             {titleText}
           </Tag>

@@ -2,8 +2,6 @@
 
 import { motion } from "motion/react";
 import { useState, useMemo } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { projects } from "@/lib/data";
 import type { ProjectPlatform } from "@/types";
 import { filterByPlatform, searchProjects, sortProjects } from "@/lib/projects";
@@ -59,52 +57,43 @@ export const ProjectsShowcase = () => {
   const visibleProjects = isSearching ? results : filteredProjects;
 
   return (
-    <section className="pt-32 pb-20">
+    <section className="pt-28 pb-16 sm:pt-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/#projects"
-          className="inline-flex items-center gap-2 mb-10 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to home
-        </Link>
-
-        <div className="text-center mb-12">
-          <SectionHeading
-            title="All Projects"
-            subtitle="A complete collection of my work"
-            as="h1"
-            cycle={2}
-          />
+        <div className="mb-8">
+          <SectionHeading title="All projects" path="projects" as="h1" cycle={2} />
         </div>
 
-        <ProjectSearch
-          value={query}
-          onChange={setQuery}
-          resultCount={isSearching ? results.length : null}
-          totalCount={allProjectsSorted.length}
-        />
+        <div className="mb-8 flex flex-col gap-4 border-b border-gray-800 pb-4 sm:flex-row sm:items-center sm:gap-6">
+          <ProjectSearch
+            value={query}
+            onChange={setQuery}
+            resultCount={isSearching ? results.length : null}
+            totalCount={allProjectsSorted.length}
+          />
 
-        <div
-          className={`flex flex-wrap justify-center gap-3 mb-10 ${
-            isSearching ? "hidden" : ""
-          }`}
-        >
-          {filters.map((filter) => (
-            <FilterPill
-              key={filter.value}
-              label={filter.label}
-              badge={filter.count}
-              isActive={activeFilter === filter.value}
-              onClick={() => setActiveFilter(filter.value)}
-            />
-          ))}
+          {isSearching ? (
+            <p className="text-sm text-gray-400">
+              {results.length} of {allProjectsSorted.length} projects
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by platform">
+              {filters.map((filter) => (
+                <FilterPill
+                  key={filter.value}
+                  label={filter.label}
+                  badge={filter.count}
+                  isActive={activeFilter === filter.value}
+                  onClick={() => setActiveFilter(filter.value)}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {visibleProjects.length > 0 ? (
           <motion.div
             key={isSearching ? "results" : activeFilter}
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             variants={gridContainerVariants}
             initial="hidden"
             animate="visible"
@@ -114,14 +103,12 @@ export const ProjectsShowcase = () => {
             ))}
           </motion.div>
         ) : isSearching ? (
-          <p className="text-center text-gray-500 dark:text-gray-400 py-16 text-sm">
+          <p className="py-16 text-sm text-gray-400">
             No project matches{" "}
             <span className="text-[rgb(var(--accent-rgb))]">{trimmed}</span>.
           </p>
         ) : (
-          <p className="text-center text-gray-500 dark:text-gray-400 py-16">
-            No projects in this category yet.
-          </p>
+          <p className="py-16 text-gray-400">No projects in this category yet.</p>
         )}
       </div>
     </section>

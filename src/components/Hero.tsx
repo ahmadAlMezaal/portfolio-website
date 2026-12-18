@@ -1,116 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowDown, Download, ExternalLink, Mail } from "lucide-react";
-import { personalInfo, roles } from "@/lib/data";
+import { personalInfo } from "@/lib/data";
 import { assetPath, isCvAvailable, isExternalUrl } from "@/lib/utils";
+import { HeroIntro } from "./HeroIntro";
+import { ShellLine } from "./ShellLine";
 
 const cvIsHosted = isExternalUrl(personalInfo.resumeUrl);
-import { HeroBackground } from "./HeroBackground";
-import { DecodeText } from "./DecodeText";
-import { HeroIntro } from "./HeroIntro";
+
+const buttonBase =
+  "inline-flex items-center whitespace-nowrap rounded-[3px] border border-[rgb(var(--accent-rgb))] px-5 py-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb))]";
 
 export const Hero = () => {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentRole = roles[roleIndex];
-    const timeout = setTimeout(
-      () => {
-        if (!isDeleting) {
-          if (displayText.length < currentRole.length) {
-            setDisplayText(currentRole.slice(0, displayText.length + 1));
-          } else {
-            setTimeout(() => setIsDeleting(true), 2000);
-          }
-        } else {
-          if (displayText.length > 0) {
-            setDisplayText(currentRole.slice(0, displayText.length - 1));
-          } else {
-            setIsDeleting(false);
-            setRoleIndex((prev) => (prev + 1) % roles.length);
-          }
-        }
-      },
-      isDeleting ? 50 : 100
-    );
-    return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, roleIndex]);
-
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,rgba(5,8,6,0.6),transparent_78%)]" />
+    <section className="border-b border-gray-800 pt-28 pb-10 sm:pt-32 sm:pb-12">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between"
+      >
+        <HeroIntro />
 
-      <HeroBackground />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="text-center">
-          <HeroIntro roleText={displayText} />
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] border border-gray-700 px-3 py-1.5 text-xs text-[rgb(var(--accent-rgb))]">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[rgb(var(--accent-rgb))]" />
+            {personalInfo.status}
+          </span>
+          <a
+            href="#contact"
+            aria-label="Contact me"
+            className={`${buttonBase} bg-[rgb(var(--accent-rgb))] text-[var(--background)] hover:bg-transparent hover:text-[rgb(var(--accent-rgb))]`}
           >
-            <motion.a
-              href="#contact"
-              className="glitch-box group relative px-8 py-4 bg-gradient-to-r from-purple-600 via-pink-500 to-blue-500 text-gray-900 font-bold rounded-full overflow-hidden shadow-lg shadow-purple-500/25"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <ShellLine command="contact" className="[&>span:first-child]:hidden" />
+          </a>
+          {isCvAvailable() && (
+            <a
+              href={assetPath(personalInfo.resumeUrl)}
+              {...(cvIsHosted
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : { download: true })}
+              aria-label={cvIsHosted ? "View CV" : "Download CV"}
+              className={`${buttonBase} text-[rgb(var(--accent-rgb))] hover:bg-[rgb(var(--accent-rgb)/0.12)]`}
             >
-              <span className="relative z-10 flex items-center gap-2">
-                <Mail size={20} />
-                <DecodeText className="glitch-text" text="Contact Me" />
-              </span>
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-blue-500 via-pink-500 to-purple-600"
-                initial={{ x: "100%" }}
-                whileHover={{ x: 0 }}
-                transition={{ duration: 0.3 }}
-              />
-            </motion.a>
-
-            {isCvAvailable() && (
-              <motion.a
-                href={assetPath(personalInfo.resumeUrl)}
-                {...(cvIsHosted
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : { download: true })}
-                className="glitch-box group px-8 py-4 border-2 border-purple-600 dark:border-purple-400 text-purple-600 dark:text-purple-400 font-semibold rounded-full hover:bg-purple-600 hover:text-white dark:hover:bg-purple-400 dark:hover:text-gray-900 transition-all duration-300 flex items-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {cvIsHosted ? <ExternalLink size={20} /> : <Download size={20} />}
-                <DecodeText
-                  className="glitch-text"
-                  text={cvIsHosted ? "View CV" : "Download CV"}
-                />
-              </motion.a>
-            )}
-          </motion.div>
+              <ShellLine command="cv" className="[&>span:first-child]:hidden" />
+            </a>
+          )}
         </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
-        >
-          <motion.a
-            href="#about"
-            className="flex flex-col items-center text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          >
-            <span className="text-sm mb-2">Scroll Down</span>
-            <ArrowDown size={20} />
-          </motion.a>
-        </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 };

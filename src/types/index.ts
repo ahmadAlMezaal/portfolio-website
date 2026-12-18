@@ -1,6 +1,7 @@
 export type StatusOption =
   | "Open to Opportunities"
   | "Open to Freelance"
+  | "Open to Work"
   | "Currently Employed"
   | "Available for Hire"
   | "Not Available";
@@ -33,6 +34,7 @@ export interface PersonalInfo {
   name: string;
   title: string;
   tagline: string;
+  headline?: string;
   status: StatusOption;
   email: string;
   location: string;
@@ -110,6 +112,8 @@ export interface ProjectLink {
 export interface Project {
   title: string;
   description: string;
+  summary?: string;
+  shippedAt?: string;
   image?: string | null;
   imageFit?: "cover" | "contain";
   tags: string[];

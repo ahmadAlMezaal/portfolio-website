@@ -284,9 +284,6 @@ export const ScrollToTopRocket = () => {
           animate="visible"
           exit="exit"
         >
-          <div className="absolute inset-0 -z-10">
-            <div className="absolute inset-0 bg-gradient-to-t from-purple-500/20 via-pink-500/10 to-transparent rounded-full blur-xl scale-150" />
-          </div>
 
           <motion.button
             onClick={handleLaunch}
@@ -294,16 +291,12 @@ export const ScrollToTopRocket = () => {
             className={`
               relative overflow-visible
               w-12 h-12 rounded-full
-              bg-gradient-to-br from-purple-600 via-pink-500 to-blue-500
-              text-white
-              shadow-lg shadow-purple-500/30
-              dark:shadow-purple-400/20
-              focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2
-              focus:ring-offset-transparent
+              border border-gray-700 bg-[var(--card-bg)]
+              text-[rgb(var(--accent-rgb))]
+              focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(var(--accent-rgb))]
               disabled:cursor-not-allowed
-              transition-shadow duration-300
-              hover:shadow-xl hover:shadow-purple-500/40
-              dark:hover:shadow-purple-400/30
+              transition-colors duration-200
+              hover:border-[rgb(var(--accent-rgb))]
             `}
             style={{
               width: BUTTON_SIZE,
@@ -315,12 +308,12 @@ export const ScrollToTopRocket = () => {
           >
             {isMobile ? (
               <div
-                className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-400 via-pink-400 to-blue-400 opacity-50"
+                className="absolute inset-0 rounded-full bg-[rgb(var(--accent-rgb)/0.12)]"
                 style={{ filter: "blur(8px)" }}
               />
             ) : (
               <motion.div
-                className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-400 via-pink-400 to-blue-400"
+                className="absolute inset-0 rounded-full bg-[rgb(var(--accent-rgb)/0.12)]"
                 animate={isIdle ? haloMotion.animate : { opacity: 0 }}
                 transition={isIdle ? haloMotion.transition : { duration: 0.2 }}
                 style={{ filter: "blur(8px)" }}
@@ -382,8 +375,7 @@ export const ScrollToTopRocket = () => {
               </motion.span>
             </motion.div>
 
-            <div className="absolute inset-0 rounded-full bg-gradient-to-t from-transparent via-transparent to-white/20 pointer-events-none" />
-          </motion.button>
+                      </motion.button>
         </motion.div>
       )}
     </AnimatePresence>

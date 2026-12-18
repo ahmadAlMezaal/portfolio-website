@@ -115,7 +115,7 @@ See [CLAUDE.md](./CLAUDE.md) for detailed configuration options.
 src/
 ├── app/           # Routes: /, /projects, /learnings, /bookmarks, 404, robots, sitemap
 ├── components/    # React components
-│   ├── Hero.tsx           # Hero section
+│   ├── Hero.tsx           # Identity strip under the nav
 │   ├── HeroIntro.tsx      # Per-palette nameplate treatments
 │   ├── ThemeProvider.tsx  # Palette state + localStorage
 │   ├── CommandPalette.tsx # ⌘K palette
