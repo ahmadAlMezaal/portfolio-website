@@ -30,6 +30,13 @@ export interface Coordinates {
   lon: number;
 }
 
+export interface Organisation {
+  name: string;
+  url: string;
+  before: string;
+  after: string;
+}
+
 export interface PersonalInfo {
   name: string;
   title: string;
@@ -41,6 +48,7 @@ export interface PersonalInfo {
   coordinates?: Coordinates;
   timezone?: string;
   bio: string;
+  organisation?: Organisation;
   resumeUrl: string;
   bookingUrl?: string;
   socialLinks: SocialLink[];
@@ -114,6 +122,7 @@ export interface Project {
   description: string;
   summary?: string;
   shippedAt?: string;
+  partOfOrganisation?: boolean;
   image?: string | null;
   imageFit?: "cover" | "contain";
   tags: string[];
