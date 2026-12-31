@@ -48,6 +48,13 @@ const coordinates = z.object({
   lon: z.number().min(-180).max(180),
 });
 
+const organisation = z.object({
+  name: z.string(),
+  url: z.string(),
+  before: z.string(),
+  after: z.string(),
+});
+
 const personalInfo = z.object({
   name: z.string(),
   title: z.string(),
@@ -59,6 +66,7 @@ const personalInfo = z.object({
   coordinates: coordinates.optional(),
   timezone: z.string().optional(),
   bio: z.string(),
+  organisation: organisation.optional(),
   resumeUrl: z.string(),
   bookingUrl: z.string().optional(),
   socialLinks: z.array(socialLink),
@@ -105,6 +113,7 @@ const project = z.object({
   description: z.string(),
   summary: z.string().optional(),
   shippedAt: z.string().optional(),
+  partOfOrganisation: z.boolean().optional(),
   image: z.string().nullish(),
   imageFit: z.enum(["cover", "contain"]).optional(),
   tags: z.array(z.string()),

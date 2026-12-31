@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { personalInfo, skills, currentlyLearning } from "@/lib/data";
 import { SectionHeading } from "./SectionHeading";
 import { CurrentlyLearning } from "./CurrentlyLearning";
+import { OrganisationLink } from "./OrganisationLink";
 import { sectionContainerVariants, sectionItemVariants, useSectionInView } from "@/lib/motion";
 
 export const About = () => {
@@ -23,12 +24,19 @@ export const About = () => {
           </motion.div>
 
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
-            <motion.p
+            <motion.div
               variants={sectionItemVariants}
-              className="max-w-[62ch] whitespace-pre-line text-base sm:text-lg leading-relaxed text-gray-200"
+              className="flex max-w-[62ch] flex-col gap-6 text-base sm:text-lg leading-relaxed text-gray-200"
             >
-              {personalInfo.bio}
-            </motion.p>
+              <p className="whitespace-pre-line">{personalInfo.bio}</p>
+              {personalInfo.organisation && (
+                <p>
+                  {personalInfo.organisation.before}{" "}
+                  <OrganisationLink organisation={personalInfo.organisation} />
+                  {personalInfo.organisation.after}
+                </p>
+              )}
+            </motion.div>
 
             {currentlyLearning.length > 0 && (
               <motion.div variants={sectionItemVariants}>

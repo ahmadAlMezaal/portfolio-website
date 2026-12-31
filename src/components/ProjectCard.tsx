@@ -8,6 +8,8 @@ import type { Project, ProjectLink, ProjectLinkType } from "@/types";
 import { useIsMobile, usePrefersReducedMotion } from "@/lib/hooks";
 import { shellOpen } from "@/lib/shell";
 import { useTheme } from "./ThemeProvider";
+import { OrganisationLink } from "./OrganisationLink";
+import { personalInfo } from "@/lib/data";
 import { projectPlatform, shouldHideLinks } from "@/lib/projects";
 import { assetPath } from "@/lib/utils";
 import { cardVariants } from "@/lib/motion";
@@ -319,6 +321,24 @@ const StatusTag = ({ project }: { project: Project }) => {
   return null;
 };
 
+const ProjectOrigin = ({ project, className }: { project: Project; className: string }) => {
+  if (project.shippedAt) {
+    return (
+      <p className={`text-[rgb(var(--accent-rgb))] ${className}`}>
+        shipped at {project.shippedAt}
+      </p>
+    );
+  }
+  if (project.partOfOrganisation && personalInfo.organisation) {
+    return (
+      <p className={`text-[rgb(var(--accent-rgb))] ${className}`}>
+        part of <OrganisationLink organisation={personalInfo.organisation} />
+      </p>
+    );
+  }
+  return null;
+};
+
 const CARD_TAG_LIMIT = 4;
 
 export const ProjectCard = ({
@@ -351,11 +371,7 @@ export const ProjectCard = ({
           <h3 className="text-base font-bold text-gray-100">{project.title}</h3>
           <StatusTag project={project} />
         </div>
-        {project.shippedAt && (
-          <p className="-mt-1 text-xs text-[rgb(var(--accent-rgb))]">
-            shipped at {project.shippedAt}
-          </p>
-        )}
+        <ProjectOrigin project={project} className="-mt-1 text-xs" />
         <p className="flex-1 text-sm text-gray-400 line-clamp-3">
           {project.summary ?? project.description}
         </p>
@@ -396,6 +412,7 @@ export const ProjectFeature = ({
       </div>
       <div className="flex flex-col gap-4">
         <h3 className="text-2xl sm:text-3xl font-bold text-gray-100">{project.title}</h3>
+        <ProjectOrigin project={project} className="-mt-2 text-sm" />
         <p className="max-w-[52ch] text-base leading-relaxed text-gray-400">
           {project.description}
         </p>
